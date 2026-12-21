@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="author" content="Elliot Rowshan">
+<meta name="description" content="Interaktiva T9-tentor (LPG009) av Elliot Rowshan, läkarstudent i Göteborg.">
+<meta name="google-site-verification" content="OTQMMC61XwrYA76WYPTFFFavlT8swTWx_4wGPlDu9qI" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elliot Rowshan – T9 Interaktiv tenta (LPG009)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+.header-btn {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.header-btn:hover {
+  background: rgba(255,255,255,0.28);
+}
+  body {
+    font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    line-height: 1.6;
+  }
+
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: #1a1a2e; color: white;
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+  }
+  header h1 { font-size: 1rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+  #score-display { font-size: 0.95rem; font-weight: 700; color: #7ee8a2; white-space: nowrap; flex-shrink: 0; }
+  #progress-bar-wrap {
+    flex: 1; background: rgba(255,255,255,0.15);
+    border-radius: 8px; height: 8px; min-width: 60px;
+  }
+  #progress-bar {
+    height: 8px; background: linear-gradient(90deg, #7ee8a2, #2ed573);
+    border-radius: 8px; width: 0%;
+    transition: width 0.4s ease;
+  }
+  #answered-display { font-size: 0.8rem; color: rgba(255,255,255,0.6); white-space: nowrap; flex-shrink: 0; }
+
+  main { max-width: 820px; margin: 28px auto; padding: 0 16px 140px; }
+
+  .section-label {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: #888;
+    margin: 32px 0 10px 4px;
+  }
+
+  .question-card {
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    border-left: 4px solid transparent;
+    transition: border-color 0.3s;
+  }
+  .question-card.answered-correct { border-left-color: #28a745; }
+  .question-card.answered-wrong   { border-left-color: #dc3545; }
+
+  .q-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+  .q-num {
+    background: #1a1a2e; color: white;
+    border-radius: 50%; width: 34px; height: 34px; min-width: 34px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.88rem; flex-shrink: 0;
+  }
+  .q-text { font-size: 0.95rem; color: #1a1a2e; }
+
+  .options { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .opt-btn {
+    background: #f8f9fa; border: 2px solid #e0e0e0;
+    border-radius: 10px; padding: 10px 16px;
+    text-align: left; cursor: pointer; font-size: 0.9rem;
+    line-height: 1.5; color: #1a1a2e;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    position: relative;
+  }
+  .opt-btn:hover:not(.locked) {
+    background: #eef2ff; border-color: #7c83fd;
+    transform: translateX(3px);
+  }
+  .opt-btn.correct {
+    background: #d4edda; border-color: #28a745;
+    color: #155724; font-weight: 600;
+  }
+  .opt-btn.correct::after { content: ' ✓'; }
+  .opt-btn.wrong {
+    background: #f8d7da; border-color: #dc3545;
+    color: #721c24; text-decoration: line-through;
+  }
+  .opt-btn.wrong::after { content: ' ✗'; }
+  .opt-btn.locked { cursor: default; }
+
+  #finish-btn {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: white; border: none; border-radius: 30px;
+    padding: 15px 48px; font-size: 1.05rem; font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+    transition: transform 0.2s, box-shadow 0.2s; z-index: 200;
+  }
+  #finish-btn:hover { transform: translateX(-50%) scale(1.04); box-shadow: 0 10px 32px rgba(0,0,0,0.4); }
+
+  #results {
+    display: none;
+    background: white; border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    padding: 36px; margin-top: 16px; text-align: center;
+  }
+  #results h2 { font-size: 1.5rem; margin-bottom: 8px; color: #1a1a2e; }
+  #final-score { font-size: 3.8rem; font-weight: 800; color: #28a745; margin: 16px 0 4px; }
+  #percent-text { color: #555; font-size: 1.1rem; margin-bottom: 6px; }
+  #grade-text { font-size: 0.95rem; color: #888; margin-bottom: 28px; }
+
+  #wrong-list { text-align: left; margin-top: 20px; border-top: 1px solid #eee; padding-top: 20px; }
+  #wrong-list h3 { font-size: 1rem; color: #dc3545; margin-bottom: 12px; font-weight: 700; }
+  .wrong-item {
+    background: #fff5f5; border-left: 4px solid #dc3545;
+    padding: 10px 14px; margin-bottom: 8px;
+    border-radius: 0 8px 8px 0; font-size: 0.88rem; color: #333;
+  }
+  .wrong-item strong { color: #1a1a2e; }
+  .wrong-item .right-ans { color: #155724; font-weight: 600; }
+
+  @media(max-width:600px){
+    header { padding: 10px 14px; gap: 10px; }
+    header h1 { font-size: 0.85rem; }
+    main { margin: 16px auto; }
+    .question-card { padding: 16px; }
+  }
+
+  #tabs { max-width: 820px; margin: 22px auto 0; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+  #tabs button, .action-btn { background: white; color: #1a1a2e; border: 2px solid #d5d8e0; border-radius: 20px; padding: 8px 16px; font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+  #tabs button[aria-pressed=true] { background: #1a1a2e; border-color: #1a1a2e; color: white; }
+  .q-text { white-space: pre-line; }
+  .q-body { min-width: 0; }
+  .q-image { display: block; max-width: 100%; max-height: 460px; border-radius: 10px; margin-top: 12px; }
+  .q-source { font-size: 0.75rem; color: #666; margin-top: 4px; }
+  .q-note { display: none; margin-top: 12px; padding: 10px 14px; background: #fff8e1; border-radius: 8px; font-size: 0.85rem; }
+  .answered-correct .q-note, .answered-wrong .q-note { display: block; }
+  .opt-btn { font-family: inherit; }
+  .opt-btn:focus-visible, #tabs button:focus-visible, .action-btn:focus-visible, #finish-btn:focus-visible { outline: 3px solid #7c83fd; outline-offset: 2px; }
+  #finish-btn { position: static; transform: none; display: block; margin: 28px auto; white-space: nowrap; }
+  #finish-btn:hover { transform: none; }
+  .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+  @media(max-width:600px){ header { flex-wrap: wrap; } #progress-bar-wrap { order: 5; flex-basis: 100%; } .q-header { gap: 10px; } #results { padding: 24px 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Elliot Rowshan – T9 (LPG009)</h1>
+  <a href="https://github.com/elliot-rowshan" target="_blank" rel="noopener" class="header-btn">Fler Tentor</a>
+  <span id="score-display"></span>
+  <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+  <span id="answered-display"></span>
+</header>
+<nav id="tabs" aria-label="Välj tenta"></nav>
+<main>
+  <div id="questions-container"></div>
+  <button id="finish-btn">Visa resultat →</button>
+  <div id="results">
+    <h2>Resultat</h2>
+    <div id="final-score"></div>
+    <p id="percent-text"></p>
+    <p id="grade-text"></p>
+    <div class="actions">
+      <button class="action-btn" id="retry-btn">Gör om felen</button>
+      <button class="action-btn" id="reset-btn">Börja om från början</button>
+    </div>
+    <div id="wrong-list"></div>
+  </div>
+</main>
+<script>
+const exams = [
+ {
+  "id": "tenta-2026-01",
+  "name": "Tenta 7 jan 2026",
+  "questions": [
+   {
+    "num": 1,
+    "text": "Du har fått ett vikariat på Barnkirurgen efter examen och träffar pojkar som kommer för bedömning av misstänkt retentio testis. Du träffar Olof 9 mån med höger testikel på plats i skrotum. Vänster testikel är icke-palpabel. Inte ens överläkaren som du tillkallar kan känna något i ljumsken, trots att ni har varma händer och blåser såpbubblor. Vad gör ni nu?",
+    "options": [
+     "Återbesök om 1 år för ny bedömning",
+     "Operationsanmäler för öppen operation",
+     "Operationsanmäler för undersökning i narkos, med titthålsberedskap",
+     "Remiss för ultraljud ljumskar"
+    ],
+    "correct": 3,
+    "section": "Pediatrik"
+   },
+   {
+    "num": 2,
+    "text": "Vilka är de vanligaste symtomen vid pylorusstenos?",
+    "options": [
+     "Anemiserande blödning rektalt utan buksmärta",
+     "Kaskadkräkningar, viktnedgång och matningssvårigheter",
+     "Buksmärta, kräkningar och blod i avföringen",
+     "Gallfärgade kräkningar och buksmärta"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 3,
+    "text": "Vad skiljer barn från vuxna när det gäller fysiologi vid trauma?",
+    "options": [
+     "Barnens revbensbåge ger bättre skydd för lever och mjälte",
+     "Barn har relativt små huvuden, så de drabbas lättare av hjärnblödning",
+     "Barn har mer eftergivlig bröstkorg än vuxna, så de drabbas lättare av kontusion än av pneumothorax",
+     "Barn kompenserar hypovolemi i första hand med att sänka pulsen"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 4,
+    "text": "Vilka av följande tillstånd kan alla ge bild av hydronefros vid rutinultraljud hos foster?",
+    "options": [
+     "Pelvouretral obstruktion, vesicouretral obstruktion och bäckennjure",
+     "MCKD (multicystisk njure), pelvouretral obstruktion och vesicouretral reflux",
+     "Pylorusstenos, vesicouretral reflux och uretravalvel",
+     "Hydrocele, uretravalvel och duodenalatresi"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 5,
+    "text": "Du vikarierar på barnkirurgen och tar över en patient från avgående jour på barnakuten, en 8-årig pojke som älskar att hoppa på studsmattan. Han har gjort detta varje dag i flera veckor och har nu haft svårt stödja på sitt högra ben senaste veckorna. Din kollega har redan röntgat patienten och röntgensvaret beskriver ett breddökat och formförändrat caput femoris på höger sida förenligt med Morbus Perthes. Vilket påstående är korrekt rörande Morbus Perthes?",
+    "options": [
+     "Den debuterar oftast med akuta besvär. Låratrofi är oftast en av de tidiga tecknena på Perthes sjukdom",
+     "Den läker alltid ut utan resttillstånd",
+     "Den orsakas av en föregående infektion i höftleden",
+     "Det är en avaskulär nekros i caput femoris"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 6,
+    "text": "Bella, 7 år, söker tillsammans med bägge föräldrar, på barnmottagningen då de noterat att hon de senaste månaderna ofta \"tappar kontakten\" kortvarigt, flera gånger dagligen. Under episoderna blir hon plötsligt stilla, stirrar rakt fram och avbryter pågående aktivitet, till exempel när hon ritar eller pratar. Efteråt fortsätter hon som om inget hade hänt och har ingen minnesbild av episoden. I skolan har lärarna uppmärksammat att hon ibland verkar ouppmärksam och har misstänkt koncentrationssvårigheter. Hon har i övrigt en normal utveckling och är tidigare frisk. Vid undersökningen noteras:\nEtt barn som är vaken, orienterad och samarbetsvillig. Normal neurologisk status. Under undersökningen, när hon blåser såpbubblor, inträder en kort episod där hon blir stilla, stirrar rakt fram och slutar blåsa. Efter några sekunder återupptar hon aktiviteten utan att reagera på vad som hänt.\nVilken diagnos är mest sannolik?",
+    "options": [
+     "Fokal epilepsi med påverkat medvetande",
+     "Barndomsepilepsi med absencer",
+     "ADHD",
+     "Autism med stereotypier"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 7,
+    "text": "Bella, 7 år, söker tillsammans med bägge föräldrar, på barnmottagningen då de noterat att hon de senaste månaderna ofta \"tappar kontakten\" kortvarigt, flera gånger dagligen. Under episoderna blir hon plötsligt stilla, stirrar rakt fram och avbryter pågående aktivitet, till exempel när hon ritar eller pratar. Efteråt fortsätter hon som om inget hade hänt och har ingen minnesbild av episoden. I skolan har lärarna uppmärksammat att hon ibland verkar ouppmärksam och har misstänkt koncentrationssvårigheter. Hon har i övrigt en normal utveckling och är tidigare frisk. Vid undersökningen noteras:\nEtt barn som är vaken, orienterad och samarbetsvillig. Normal neurologisk status. Under undersökningen, när hon blåser såpbubblor, inträder en kort episod där hon blir stilla, stirrar rakt fram och slutar blåsa. Efter några sekunder återupptar hon aktiviteten utan att reagera på vad som hänt.\nVilket av följande stämmer bäst om prognosen?",
+    "options": [
+     "De flesta barn växer ifrån sina anfall i tonåren.",
+     "De flesta barn med diagnosen utvecklar svårbehandlad epilepsi i vuxen ålder.",
+     "Tillståndet är progressivt och leder till kognitiv försämring.",
+     "Prognosen beror helt på eventuella MRI-fynd."
+    ],
+    "correct": 1
+   },
+   {
+    "num": 8,
+    "text": "Du träffar 3-åriga Pelle på vårdcentral på grund av tågång. Pelle lärde sig att gå vid 2.5 års ålder, upplevdes alltid som ’lite försiktig’. Vid undersökning noterar du att Pelle har nedsatta reflexer i patella bilateralt, tendens till tågång och något stora vader. Får inte fram Babinski. Vilken är den mest sannolika diagnosen och första steg i utredningen?",
+    "options": [
+     "Habituell tågång; remiss till fysioterapeut",
+     "Duchennes muskeldystrofi; ta CK i blod",
+     "Spastisk parapares; remiss för MR-hjärna",
+     "Spinal muskelatrofi; ta riktad genanalys"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 9,
+    "text": "Vilket av följande medfödda hjärtfel är det vanligaste?",
+    "options": [
+     "Aortastenos",
+     "ASD secundum",
+     "VSD",
+     "Fallot´s anomali"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 10,
+    "text": "Vid vilket av följande medfödda hjärtfel är systemcirkulationen beroende av att ductus arteriosus är öppetstående?",
+    "options": [
+     "Hypoplastiskt vänsterkammarsyndrom",
+     "Pulmonalisstenos",
+     "VSD",
+     "Fallot's anomali"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 11,
+    "text": "Ange första vedertagna tecken på äkta pubertet hos pojkar:",
+    "options": [
+     "Skrotum mörknar",
+     "Testiklar 4 ml",
+     "Axillär behåring",
+     "Testiklar 6 ml"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 12,
+    "text": "En 7-årig pojke utreds för tidig pubesbehåring och snabb längdtillväxt. Han har förhöjda androgennivåer, lågt kortisol och förhöjt ACTH. Vilken diagnos är mest sannolik?",
+    "options": [
+     "Testistumör",
+     "Familjär tidig pubertet",
+     "Central pubertas praecox",
+     "Kongenital adrenal hyperplasi"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 13,
+    "text": "Vilken av följande kombinationer utgör riskfaktorer för tidig neonatal infektion (inom 72 timmar efter födelsen)?",
+    "options": [
+     "Amningssvårigheter, födelsevikt > 4,5 kg",
+     "Graviditetshypertoni, manligt kön hos barnet",
+     "Prematuritet, förlängd vattenavgång, feber hos den födande kvinnan under förlossningen",
+     "Överburenhet, kejsarsnitt utan värkar"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 14,
+    "text": "En 12-årig pojke inkommer med P-glukos 25 mmol/L, pH 7,10, bikarbonat 9 mmol/L och ketoner i blodet. Vilken är den mest akuta risken vid behandling av hans tillstånd?",
+    "options": [
+     "Hypoglukemi",
+     "Cerebralt ödem",
+     "Hyperkalemi",
+     "Hypokalemi"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 15,
+    "text": "Vad är definierat som normalt vad gäller längd och vikt på tillväxtkurvan?",
+    "options": [
+     "+ 2 SD, - 1 SD",
+     "+/- 1.5 SD",
+     "+/- 1 SD",
+     "+/- 2 SD"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 16,
+    "text": "En 2 årig flicka söker vårdcentralen för lös avföring och återkommande buksmärtor sedan några månader. Du vill utreda flicka för celiaki. Vilket blodprov skall du ta i första hand i den celiakiutredningen?",
+    "options": [
+     "Human leukocyt antigen, \"HLA\"",
+     "Gliadin antikroppar",
+     "Vävnadstransglutaminas antikroppar, \"TGA\"",
+     "Deamiderade gliadin antikroppar, \"DGP\""
+    ],
+    "correct": 3
+   },
+   {
+    "num": 17,
+    "text": "En 8 månader gammal pojke får urtikaria och kräkningar direkt efter att ha ätit äggröra. Vilket påstående är mest korrekt?",
+    "options": [
+     "Tunntarmsbiopsi är avgörande för diagnos",
+     "Symtomen talar för en IgE-medierad allergi",
+     "Detta är typiskt för en icke-IgE-medierad allergi",
+     "Födoämnesallergi kan bekräftas enbart med högt IgE"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 18,
+    "text": "Vilken är den viktigaste långtidskomplikationen vid obehandlad Eosinofil esofagit (EoE)?",
+    "options": [
+     "Malabsorption och viktnedgång",
+     "Strikturer och fibros i esofagus",
+     "Barrets esofagus",
+     "Esofaguscancer"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 19,
+    "text": "Vilket påstående stämmer gällande ungdomar?",
+    "options": [
+     "Under ungdomsåren mognar frontalhjärnan sist",
+     "Logiskt tänkande hos en ung individ är färdigutvecklat först runt 25 års ålder",
+     "Hjärnan hos en ung individ är färdigutvecklad vid 20 års ålder",
+     "Andelen fall av barn och unga vuxna som får vård för psykisk ohälsa har minskat"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 20,
+    "text": "Fullgångna, friska spädbarn som inte är tillväxthämmade får en K-vitamininjektion efter födseln. Därefter behöver de upp till åtminstone 2 års ålder kontinuerlig tillförsel av ett näringsämne (utöver det som finns i bröstmjölk och/eller modersmjölksersättning). Vilket näringsämne?",
+    "options": [
+     "Tokoferol",
+     "C-vitamin",
+     "Järn",
+     "D-vitamin"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 21,
+    "text": "Ett barn med misstänkt lunginflammation har fått diarré och upplevs sämre. Än så länge är barnet cirkulatoriskt opåverkat. Du misstänker sepsis utan chock. Vilket alternativ är mest rätt?",
+    "options": [
+     "Alla barn med misstänkt sepsis skall handläggas på akutrum.",
+     "Du har tre timmar på dig att utvärdera om till exempel febernedsättande och lättare rehydrering kan få barnet att må bättre.",
+     "Direkt vid misstanken om sepsis skall barnet få intravenenös vätskebolus och intravenös antibiotika.",
+     "Du har en timme på dig att utvärdera om till exempel febernedsättande och lättare rehydrering kan få barnet att må bättre."
+    ],
+    "correct": 2
+   },
+   {
+    "num": 22,
+    "text": "Ett barn med blodig diarré har utvecklat HUS. Vilket alternativ är mest rätt?",
+    "options": [
+     "Kreatininvärdet avgör om dialys behövs",
+     "Vid trombocytnivå under 50 skall trombocyttranfusion ges.",
+     "Trombocyter skall endast ges vid svår blödning.",
+     "Om barnet utvecklar HUS skall antibiotika mot EHEC ges."
+    ],
+    "correct": 3
+   },
+   {
+    "num": 23,
+    "text": "Vid vilken av följande påstående behöver man inte gå vidare med utredning för eventuell primär immunbrist hos barn?",
+    "options": [
+     "Om spädbarn inte växer som förväntat.",
+     "Vid 12 förkylningar per år.",
+     "Vid multipla autoimmuna sjukdomar.",
+     "Vid fyra behandlingskrävande otiter per år."
+    ],
+    "correct": 2
+   },
+   {
+    "num": 24,
+    "text": "Vilket av följande är INTE sant vid procedurrelaterad smärtlindring och omvårdnad av nyfödda:",
+    "options": [
+     "Smärtsystemet är inte färdigutvecklat varför det nyfödda barnet inte känner smärta vid procedurer.",
+     "Vårdmiljön bör vara lugn, tyst och fri från starkt ljus riktat mot barnets ansikte.",
+     "Amning eller sockerlösning och icke-nutritivt sugande rekommenderas i samband med procedurer.",
+     "Hud-mot-hud-kontakt med förälder är en effektiv och rekommenderad metod för att minska smärtupplevelsen"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 25,
+    "text": "En pojke 18 mån. gammal har sedan flera veckor en knöl på höger kind som föräldrarna känt. Han har inte verkat helt frisk, ätit lite sämre och varit gnälligare. Förskolepersonalen har tyckt att han ser blek ut och att han gärna vill bli buren. Föräldrarna söker nu akut och du kan palpera en hård knöl över vä mandibel. Pojken är blek och svårundersökt. Har även en förstorad lymfkörtel (2 cm) i hö ljumske och buken känns lite spänd, utan säkra resistenser.\nHan har temp. 38,3° och snabb puls 150/min. SaO2 96%.\nHb 84, Trombocyter 100, LPK normala med neutrofila 0,97 Vilken av alternativen är mest sannolik diagnos?",
+    "options": [
+     "Wilms tumör",
+     "Tularemi",
+     "Neuroblastom",
+     "Mononukleos (akut EBV infektion)"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 26,
+    "text": "Huvudvärk hos barn och ungdomar är en vanlig orsak till kontakt med sjukvården. En diagnostisk svårighet ligger i att skilja benigna och mera allvarliga orsaker. Hjärntumörer hos barn är en diagnos som ofta förknippas med lång fördröjning innan rätt diagnos ställs vilket kan få allvarliga konsekvenser.\nVilken av följande symtombilder ger störst anledning till akut remiss till barnakutmottagning?",
+    "options": [
+     "Skolbarn som har tryckande huvudvärk efter skoldagen och måste lägga sig och vila på eftermiddagen. Aptiten är god och barnet läser läxorna senare på kvällen.",
+     "Skolbarn som klagar över diffus tryckande huvudvärk på morgonen. Sovit gott hela natten och kan äta frukost och mår sedan lite bättre och kan gå till skolan efter någon timmes lugn och ro hemma. Återkommer flera gånger i veckan.",
+     "Skolbarn som har attacker av intensiv frontal huvudvärk förknippat med kräkningar och slöhet, som föranleder att förälder måste komma och hämta i skolan. Attackerna kommer med oregelbundet intervall av någon vecka till >1 månad. Däremellan mår barnet bra och deltar i idrott.",
+     "Förskolebarn som emellanåt tagit sig emot bakhuvudet att och börjat gråta som om det gör ont. Har dålig balans och går lite ostadigt. Nytillkommen skelning."
+    ],
+    "correct": 4
+   },
+   {
+    "num": 27,
+    "text": "En 10-årig flicka med tre dagars feber utan andra specifika infektionssymtom söker med nyupptäckt rödfärgad urin, kreatinin 60, blodtryck 115/75 (vid 95:e percentilen). Komplement (C3 och C4) normalt. U-sticka erytrocyter 3+, albumin 2+, inga leukocyter och negativ nitrit. Vad är den troliga diagnosen:",
+    "options": [
+     "Poststreptokockglomerulonefrit",
+     "IgA-nefrit",
+     "Urinvägsinfektion",
+     "Hemolytiskt uremiskt syndrom"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 28,
+    "text": "Enures hos barn:",
+    "options": [
+     "Är ofta associerat med bakomliggande avvikelser i njurar eller urinvägar",
+     "Är relativt ovanligt och ses hos mindre än 5% av alla 7-åringar.",
+     "Bör lämnas utan behandling eftersom det är så vanligt och helt ofarligt",
+     "Kan hos hälften av barnen botas med enureslarm"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 29,
+    "text": "Typiska symptom hos barn med IgA-vaskulit (tidigare Henoch Schönleins purpura) är buksmärta, ledvärk och palpabel purpura. Dessa barn brukar följas tätt efter diagnos på grund av en möjlig allvarlig komplikation, vilken är denna komplikation?",
+    "options": [
+     "Kranskärlsaneurysm",
+     "Makrofagaktiverande syndrom",
+     "Leversvikt",
+     "Nefrit"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 30,
+    "text": "Enligt lag ska all hälso- och sjukvårdspersonal agera vid misstanke om att barn utsätts eller riskerar att fara illa. Detta görs genom att skriva en orosanmälan som skickas till Socialtjänsten i kommunen patienten bor i (vid akuta situationer bör man också ringa). Som anmälare behöver du inte vara säker på att barnet far illa, det räcker att du misstänker det. Det är Socialtjänsten som ska utreda barnets situation och bedöma om barnet behöver det skydd eller stöd som de förfogar över. När behöver man inte skriva en orosanmälan?",
+    "options": [
+     "En 2 veckor gammal pojke kommer in till akuten med en bula på huvudet efter att ha rullat av skötbordet. Mår väl vid ankomst.",
+     "En 3-årig pojke kommer till akuten efter att ha ramlat från en klätterställning på förskolan i slutet av dagen. Kläderna är smutsiga och pojken likaså. Får sy 3 stygn och sedan åka hem välmående.",
+     "En 5-årig flicka kommer till akuten p.g.a. feber. Patienten är okontaktbar och har enligt medföljande föräldrar varit det de senaste 3 dagarna. Hon stabiliseras på akutrummet efter omfattande insatser",
+     "En 15-årig flicka med psykisk ohälsa som nu tagit en stor mängd paracetamol i suicidsyfte. BUP är kontaktade och ska bedöma patienten när behandlingen med acetylcystein är klar"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 31,
+    "text": "Runt midnatt, när du går jour på barnakuten, inkommer en flicka på 15 år med sina föräldrar. Hon har i ett SMS till mamman berättat att hon för en halvtimme sedan tog en hel karta tabletter som hon hittat hemma i badrummet. Det framkommer att hon senaste tiden varit mer ledsen, ätit och sovit sämre, men hon har inte velat berätta varför. Hon säger att hon mår illa nu på akuten. I status finner du en blek och tystlåten patient, afebril, som väger 50 kg. Hon är något takykard och svettig i handflatorna. Buken palperas mjuk och oöm. Vilket alternativ är felaktigt rörande den initiala handläggningen?",
+    "options": [
+     "Ta intoxikationsprover i urin och serum (inkluderande bland annat metanol och paracetamol).",
+     "Ta ett EKG",
+     "Ge medicinskt kol, förutom vid misstanke om paracetamolintox.",
+     "Klargöra förlopp, preparat, styrka och avsikt."
+    ],
+    "correct": 3
+   },
+   {
+    "num": 32,
+    "text": "Vilket av följande tillhör de största hälsoutmaningarna för barn 0-6 år i Sverige idag?",
+    "options": [
+     "Tilltagande förekomst av övervikt och obesitas",
+     "Hög förekomst av selektivt ätande och näringsbrist",
+     "Ökad förekomst av olycksfall i trafiken",
+     "Difteri, Hemofilus influensa och hepatit B"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 33,
+    "text": "På barn- och ungdomsmedicinsk mottagning (BUM) träffar du på förstagångsbesök en 10-åring med mångåriga magbesvär som du starkt misstänker har IBS (Irritable bowel syndrome), vilket du såklart också meddelar familjen vid besöket. Vad ingår i basutredningen? Välj ett alternativ.",
+    "options": [
+     "a. Noggrann anamnes, CRP, bedömning av tillväxtkurvan",
+     "c. Bukpalpation, rektoskopi, transglutaminas-antikroppar",
+     "b. Bukpalpation, transglutaminas-antikroppar, blodstatus",
+     "d. Svarsalternativ a och b"
+    ],
+    "correct": 1,
+    "note": "Facit i tentan är alternativ a. Frågan är tveksam: b ingår också i en rimlig basutredning, vilket hade gjort d rätt."
+   },
+   {
+    "num": 34,
+    "text": "Vilket av följande påståenden gällande det nyfödda barnets ätande och tarmfunktion?",
+    "options": [
+     "För tidigt födda barn bör inte få moderns egen bröstmjölk, då den ofta innehåller för mycket protein för det för tidigt födda barnet",
+     "De flesta nyfödda barn har mekoniumavgång innan de föds för att tarmen ska förbereda sig på att ta emot bröstmjölk",
+     "Bröstmjölk är den bästa maten för nästan alla nyfödda barn",
+     "Donerad pastöriserad bröstmjölk är ofta bättre till för tidigt födda barn än moderns egen bröstmjölk."
+    ],
+    "correct": 3
+   },
+   {
+    "num": 35,
+    "text": "I vilken av nedanstående situationer finns risk för Rh- immunisering?",
+    "options": [
+     "Mor är Rh neg och barnet är Rh pos",
+     "Mor är Rh pos och barnet är Rh neg",
+     "Mor är Rh pos och barnet är Rh pos",
+     "Mor är Rh neg och barnet är Rh neg"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 36,
+    "text": "När man räknar graviditetsveckor vilken dag räknas som graviditetens första dag?",
+    "options": [
+     "Vid ägglossning",
+     "Vid tid för oskyddat samlag",
+     "Vid senaste mensens första dag",
+     "Vid befruktning"
+    ],
+    "correct": 3,
+    "section": "Obstetrik & gynekologi"
+   },
+   {
+    "num": 37,
+    "text": "Frisk 32-årig 1-para söker akuten med lågt sittande högersidig buksmärta med debut för ett dygn sedan. Har kräkts en gång. Står på mellanpiller, Cerazette och har oregelbundna blödningar på dessa. Blöder lite sedan några dagar tillbaka. Vilket prov/undersökning är prioriterat för att komma vidare i diagnostiken?",
+    "options": [
+     "LPK pga misstanke snabbt uppseglande appendicit",
+     "Hb för att identifiera en anemi",
+     "Urin-hCG för att identifiera graviditet",
+     "CT för att verifiera ileus"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 38,
+    "text": "Pat med PUL (Pregnancy of unknown location). S-hCG stiger med 70% på 48h. Vad har hon sannolikt?",
+    "options": [
+     "En ektopisk graviditet",
+     "Ett missfall",
+     "En normal graviditet",
+     "En persisterande PUL"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 39,
+    "text": "Vaginalt ultraljud i graviditetsvecka 5. Vad visar bilden?",
+    "options": [
+     "Placenta",
+     "Ovarium",
+     "Foster",
+     "Hinnsäck med gulesäck"
+    ],
+    "correct": 4,
+    "image": "images/tenta-39.jpg"
+   },
+   {
+    "num": 40,
+    "text": "Vilken av följande är inte en riskfaktor för att drabbas av extrauterin graviditet?",
+    "options": [
+     "Tubarskada t ex salpingit",
+     "Tidigare extrauterin graviditet",
+     "Spiral",
+     "IVF"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 41,
+    "text": "Hur mycket blod passerar över placenta per minut?",
+    "options": [
+     "1000ml/min",
+     "150ml/min",
+     "75ml/min",
+     "500ml/min"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 42,
+    "text": "Vilken av dessa infektioner är anmälningspliktig enligt smittskyddslagen?",
+    "options": [
+     "Klamydia",
+     "Tricomonas vaginalis",
+     "Mycoplasma genitalium",
+     "Genital herpes"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 43,
+    "text": "Vilken är en fruktad orsak bakom akut fosterasfyxi under förlossning?",
+    "options": [
+     "Bassängbad",
+     "Intag av kaffe under förlossningen",
+     "sömnbrist",
+     "moderkaksavlossning (ablatio)"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 44,
+    "text": "Vad registrerar CTG?",
+    "options": [
+     "Moderns värkar och fostrets fysiska aktivitet",
+     "Moderns smärtnivå och hjärtfrekvens",
+     "Fostrets syrgasnivå och EKG",
+     "Moderns värkar och fostrets hjärtslag"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 45,
+    "text": "Hur många kromosomer bär en normal mänsklig könscell på?",
+    "options": [
+     "45 (diploid uppsättning)",
+     "22 (haploid uppsättning)",
+     "46 (diploid uppsättning)",
+     "23 (haploid uppsättning)"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 46,
+    "text": "Vilka risker finns för barnet vid ett planerat kejsarsnitt jämfört med en vaginal förlossning?",
+    "options": [
+     "Ökad risk för andningsstörning",
+     "Ökad risk för psykossjukdom som vuxen",
+     "Ökad risk för ADHD-diagnos",
+     "Ökad risk för NEC (nekrotiserande enterokolit)"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 47,
+    "text": "På vilket sätt kan Klamydia öka risken för att drabbas av utomkvedshavandeskap eller infertilitet senare i livet?",
+    "options": [
+     "Infektionen kan orsaka skada och ärrbildning i ägglederna",
+     "Infektionen kan minska ovarialreserven.",
+     "Infektionen kan orsaka cellförändringar i cervix som gör den ogenomtränglig",
+     "Infektionen bryter ner endometriet i livmodern"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 48,
+    "text": "I vilken av följande situationer är det är det möjligt att avsluta en förlossning med sugklocka?",
+    "options": [
+     "Förstföderska v 40+0 retarderad i 6 timmar, Vertex 2cm ovan bäckenbotten",
+     "Förstföderska v 37+0 retraherad i 2 timmar, Vertex strax ovan spinae",
+     "Sätesförlossning i v 39+3, huvudet har fastnat i cervix",
+     "Prematurförlossning i v 28, hotande fosterasfyxi"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 49,
+    "text": "Det finns många varianter av missbildningar av livmodern, där livmodern kan vara allt från hjärtformad, tvådelad, till att det kan finnas två separata livmödrar. Vad är den embryologiska förklaringen till den här typen av missbildning?",
+    "options": [
+     "En resorberad tvillinggraviditet kan göra att extra organ anläggs i embryot",
+     "En infektion i första trimetern kan göra att livmodersanlaget knoppar av i olika grad",
+     "Neurallistens celler kan i andra trimetern vandra in i medellinjen och anlägga ett septum i livmodern",
+     "Sammansmältningen av de Mullerska gångarna i medellinjen har blivit inkomplett"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 50,
+    "text": "Varför ger vi Oxytocin efter vaginal förlossning/kejsarsnitt?",
+    "options": [
+     "Minskar risken för infektion",
+     "Förbättrar lakationen",
+     "Minskar risken för VTE",
+     "Minskar risken för blödning"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 51,
+    "text": "Hur många moderkakor har enäggstvillingar?",
+    "options": [
+     "Alltid en moderkaka",
+     "En om de är monokoriota, två om de är dikoriota",
+     "Alltid två moderkakor",
+     "Det beror på om de är monozygota eller dizygota"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 52,
+    "text": "Behandling av icke symtomatisk bakterieuri av GBS (grupp B streptokocker) under graviditeten?",
+    "options": [
+     "Behandlas med Kåvepenin",
+     "Behandlas med Selexid",
+     "Ingen behandling om symtomfri men skall behandlas med antibiotika under förlossningen.",
+     "Dricka rikligt med vatten"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 53,
+    "text": "58-årig kvinna söker pga tilltagande urinläckage sedan 4 år tillbaka. Urinläckaget kommer framförallt vid hosta, skratt och fysisk aktivitet. Vilken diagnos är mest rimlig utifrån anamnesen? Vilket är det bästa alternativet?",
+    "options": [
+     "Blandinkontinens",
+     "Funktionell inkontinens",
+     "Ansträngningsinkontinens",
+     "Trängningsinkontinens"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 54,
+    "text": "Vad innebär klass 3 enligt Janusinfo gällande läkemedel och graviditet?",
+    "options": [
+     "Går bra att tas men extra tillväxtkontroller skall göras",
+     "Skall inte användas under graviditeten",
+     "Kan tas men efter samråd med läkare",
+     "Kan tas utan några restriktioner under graviditeten"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 55,
+    "text": "Vilken är förstahandsbehandlingen vid akut svår hypertoni vid preeklampsi (mål: snabbt men kontrollerat BT-fall)?",
+    "options": [
+     "ACE-hämnare iv.",
+     "Spironolakton",
+     "Tiaziddiuretika",
+     "Labelatol eller Hydralazin iv. alternativt oralt Nifedipin"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 56,
+    "text": "Vilket påstående om magnesiumsulfat (MgSO4) vid preeklampsi är korrekt?",
+    "options": [
+     "Kontraindicerat vid njurpåverkan",
+     "Ska alltid kombineras med kalciumantagonist",
+     "Ges profylaktiskt/terapeutiskt mot eklampsi (krampförebyggande)",
+     "Ges för att sänka blodtrycket långsiktigt"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 57,
+    "text": "När är förlossningsinduktion/sectio oftast indicerad vid preklampsi?",
+    "options": [
+     "Först efter v. 40 om CTG är normalt",
+     "Vid svår preeklampsi, försämring av moderns organfunktion, svår tillväxthämning/flödespåverkan hos fostret eller vid v. 37+0",
+     "Alltid direkt vid diagnos oavsett graviditetsvecka",
+     "Vid lätt preeklampsi före v. 34 utan symptom"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 58,
+    "text": "Vilken kombination talar mest för misstänkt lungemboli hos gravid?",
+    "options": [
+     "Dyspné, pipande expirium, feber 39 grader",
+     "Plötslig andfåddhet, bröstsmärta, takykardi och hypoxi",
+     "Gradvis ökad bensvullnad utan andningsbesvär",
+     "Enbart hosta och snuva"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 59,
+    "text": "En 31-årig kvinna söker dig pga smärtsamma sår på blygdläpparna. Hon har haft det tidigare och det kommer ofta samtidigt som hon har mens. Vilken diagnos misstänker du i första hand?",
+    "options": [
+     "Herpes",
+     "Ulcus molle",
+     "Vulvacancer",
+     "Syphilis"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 60,
+    "text": "Vilket påstående om chans till graviditet stämmer?",
+    "options": [
+     "Chansen för graviditet är störst vid samlag i lutealfasen",
+     "Chansen ökar vid samlag två gånger dagligen oavsett cykel",
+     "För en kvinna i 20-årsåldern är chansen ca 50% per cykel",
+     "Chansen är stört två dagar före ägglossning"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 61,
+    "text": "Vad är PGT en förkortning av?",
+    "options": [
+     "Progesterone Growth Therapy",
+     "Prekonceptionell grafting teknik",
+     "Preimplanatorisk genetisk testning",
+     "Perkutan Gonadal Testikelaspiration"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 62,
+    "text": "Cervixcancer orsakas i huvudsak av:",
+    "options": [
+     "Arv och miljöfaktorer, framför allt rökning",
+     "Vissa onkogena typer av HPV-virus",
+     "Multipla sexpartners",
+     "Vissa onkogena typer av herpesvirus"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 63,
+    "text": "Vilket av följande är vanligaste symptomet vid endometriecancer?",
+    "options": [
+     "Ofärgade flytningar",
+     "Postmenopausal blödning",
+     "Patologiska kolposkopiska bilder",
+     "Buksmärta"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 64,
+    "text": "Följande behöver vara uppfyllt för att det ska vara lämpligt med ett screeningprogram för en viss sjukdom",
+    "options": [
+     "Sjukdomen bör vara utrotningsbar",
+     "Det bör finnas ett vaccin för Sjukdomen",
+     "Det bör finnas ett test som kan upptäcka sjukdomen innan den ger symptom, sjukdomen bör vara allvarlig, det bör finnas en botande behandling, screeningprogrammet bör vara kostnadseffektivt",
+     "Det bör finnas ett test som kan upptäcka sjukdomen innan den ger symptom, sjukdomen bör vara utrotningsbar"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 65,
+    "text": "Vilken är den vanligaste histologiska typen av epitelial ovarialcancer?",
+    "options": [
+     "Klarcelling cancer",
+     "Serös höggradig cancer",
+     "Endometrioid cancer",
+     "Mucinös cancer"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 66,
+    "text": "Du träffar en 25-årig kvinna med dessa utslag på överarmar bilateralt. Vad är sant om denna diagnos?",
+    "options": [
+     "Debuterar oftast i vuxen ålder.",
+     "Tillståndet är associerat med atopisk dermatit.",
+     "Utöver överarmarna är ryggen och nacken vanliga lokalisationer.",
+     "Pustler är vanligt förekommande."
+    ],
+    "correct": 2,
+    "section": "Dermatologi",
+    "image": "images/tenta-66.jpg",
+    "source": "dermnetnz.org"
+   },
+   {
+    "num": 67,
+    "text": "En 75-årig kvinna uppvisar detta sår på ena underbenet. Vad är sant?",
+    "options": [
+     "Stansbiopsi bör säkras från kanten för att utesluta hudcancer som orsak.",
+     "Orsaken är mest sannolikt arteriell insufficiens.",
+     "Utbredd förekomst av pus i såret tyder på bakteriell infektion.",
+     "Patienten förväntas ha relativt normalt ankel-armindex."
+    ],
+    "correct": 4,
+    "image": "images/tenta-67.jpg",
+    "source": "dermis.net"
+   },
+   {
+    "num": 68,
+    "text": "Vilket påstående om vaskuliter i huden stämmer?",
+    "options": [
+     "De kan orsaka palpabel purpura, subkutana noduli eller sår.",
+     "Polyarteritis nodosa är den vanligaste formen.",
+     "Lokalisation på underbenen är ovanlig.",
+     "Enbart små kärl drabbas."
+    ],
+    "correct": 1
+   },
+   {
+    "num": 69,
+    "text": "Vad är sant om diagnosen på bild?",
+    "options": [
+     "Behandling med topikala steroider rekommenderas i första hand.",
+     "Bullae som ses på bilden är typiska för tillståndet.",
+     "Betraktas som kroniskt vid duration >3 veckor.",
+     "Mastcellerna är högst involverade i tillståndet."
+    ],
+    "correct": 4,
+    "image": "images/tenta-69.jpg",
+    "source": "dermis.net"
+   },
+   {
+    "num": 70,
+    "text": "Hur behandlar du tillståndet i bilden?",
+    "options": [
+     "Terbinafin kräm",
+     "Doxycyklin p.o.",
+     "Antihistaminer p.o.",
+     "Lugnande besked och exspektans."
+    ],
+    "correct": 4,
+    "image": "images/tenta-70.jpg",
+    "source": "dermnetnz.org"
+   },
+   {
+    "num": 71,
+    "text": "Vid skabb är följande påstående korrekt:",
+    "options": [
+     "I majoriteten av fallen finns endast 10-15 skabbdjur per drabbad individ.",
+     "Anhöriga i samma hushåll utan symtom behöver inte behandlas.",
+     "Standardbehandling är Ivermektin p.o.",
+     "Typiska gångar och klåda nattetid är indikation för behandling."
+    ],
+    "correct": 1
+   },
+   {
+    "num": 72,
+    "text": "Vilket påstående är korrekt angående denna diagnos?",
+    "options": [
+     "Cirkulerande antikroppar mot hemidesmosomer kan påvisas med direkt immunfluorescens.",
+     "Slemhinnor är ofta engagerade.",
+     "Det är en autoimmun sjukdom.",
+     "Drabbar främst patienter i medelåldern."
+    ],
+    "correct": 3,
+    "image": "images/tenta-72.jpg",
+    "source": "dermnetnz.org"
+   },
+   {
+    "num": 73,
+    "text": "Vad stämmer angående dermatitis herpetiformis?",
+    "options": [
+     "Det är en klinisk diagnos.",
+     "Det är vanligast i mörkhyade populationer från Afrika och Sydostasien.",
+     "Orsakas av Herpes simplex virus.",
+     "Glutenfri kost kan förbättra tillståndet."
+    ],
+    "correct": 4
+   },
+   {
+    "num": 74,
+    "text": "Vad är sant om Bowens sjukdom?",
+    "options": [
+     "Atypiska keratinocyter ses i nedre en till två tredjedelar av epidermis.",
+     "Är vanligare hos patienter med stark immunosuppression.",
+     "Förgrenade kärl brukar ses vid undersökning med dermatoskopi.",
+     "Risken för övergång till invasiv skivepitelcancer är 10-20% per år."
+    ],
+    "correct": 2
+   },
+   {
+    "num": 75,
+    "text": "En 35-årig kvinna uppvisar denna lesion på övre ryggtavlan. Den har vuxit under senaste halvåret och blivit mörkare i ena kanten. Vad är korrekt angående handläggningen?",
+    "options": [
+     "En 3- till 4-mm stor stansbiopsi från lesionen rekommenderas för att bestämma lämpligast behandling.",
+     "SVF bör startas.",
+     "Patienten kan ges lugnande besked och rekommenderas egenkontroller.",
+     "Excision med 5 mm klinisk marginal rekommenderas."
+    ],
+    "correct": 4,
+    "image": "images/tenta-75.jpg"
+   },
+   {
+    "num": 76,
+    "text": "Vad är detta?",
+    "options": [
+     "Keratinocytcancer",
+     "Dermalt nevus",
+     "Hypertrofiskt ärr",
+     "Keloid"
+    ],
+    "correct": 4,
+    "image": "images/tenta-76.jpg",
+    "source": "dermnetnz.org"
+   },
+   {
+    "num": 77,
+    "text": "Vad är sant om melanom?",
+    "options": [
+     "Nodulära melanom är starkt associerade med intermittent UV-exponering.",
+     "Breslowtjockleken mäts från stratum basale till melanomets djupaste punkt.",
+     "Lentigo maligna är en variant av melanom in situ.",
+     "Dysplastiskt nevus är ett förstadium till melanom."
+    ],
+    "correct": 3
+   },
+   {
+    "num": 78,
+    "text": "Vilket påstående om pigmenterade hudtumörer är korrekt?",
+    "options": [
+     "Hjärnliknande mönster är ett dermatoskopiskt fynd som indikerar att lesionen är melanocytär.",
+     "Globulärt mönster dermatoskopiskt är typiskt vid dermatofibrom.",
+     "Efelider orsakas av ökat antal nästbildande melanocyter i epidermis.",
+     "Svart färg inom dermatoskopin indikerar melanin högst upp i stratum corneum."
+    ],
+    "correct": 4
+   },
+   {
+    "num": 80,
+    "text": "Vilket av följande är typiskt vid autosomalt recessiv nedärvning?",
+    "options": [
+     "Sjukdomen är lika vanlig hos män och kvinnor",
+     "Sjukdomen förekommer i varje generation",
+     "Drabbade individer har alltid en sjuk förälder",
+     "En affekterad far överför alltid sjukdomen till sina döttrar"
+    ],
+    "correct": 1,
+    "section": "Klinisk genetik"
+   },
+   {
+    "num": 81,
+    "text": "Vilket av följande påståenden stämmer bäst in på X-bunden nedärvning?",
+    "options": [
+     "Sjukdomen orsakas alltid av en deletion på kromosom X",
+     "Endast män drabbas",
+     "Anlagsbärande män överför anlaget till alla sina döttrar",
+     "Endast kvinnor kan vara bärare av sjukdomen"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 82,
+    "text": "Vad gäller vid mitokondriell nedärvning?",
+    "options": [
+     "endast döttrar till en kvinna blir sjuka",
+     "sjukdomen nedärvs endast på mödernet",
+     "den patogena varianten finns i nukleärt DNA",
+     "en man överför anlaget till alla sina döttrar"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 83,
+    "text": "Ett par söker på Klinisk Genetiks mottagning då de önskar skaffa barn och är oroliga eftersom mannens syster nyligen fått ett barn med spinal muskelatrofi (SMA), en allvarlig neurodegenerativ sjukdom som nedärvs autosomalt recessivt. Paret undrar över sin risk att få ett barn med samma sjukdom. Med den information du har, hur stor skulle du uppskatta att risken är att mannen är anlagsbärare?",
+    "options": [
+     "75 %",
+     "67 %",
+     "50 %",
+     "25 %"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 84,
+    "text": "En 5-årig flicka kommer tillsammans med sina föräldrar till klinisk genetik för genetisk vägledning. Flickan har varit sen i sin utveckling både psykomotoriskt och vad gäller talet. Hon har också en del utseendemässiga särdrag. Man har gjort en microarray-analys och en mikrodeletion på ena kromosom 18 har påvisats som bedömts förklara flickans symtom.\nFöräldrarna vill skaffa fler barn och undrar över upprepningsrisken. För att bedöma denna föreslår du provtagning av föräldrarna för att se om förändringen är nedärvd. Du förklarar att så kan vara fallet även om ingen av föräldrarna haft samma svårigheter som dottern. Detta då vissa patogena genetiska varianter kan ge väldigt olika symtombild hos olika individer, vad kallas detta?",
+    "options": [
+     "Nedsatt penetrans",
+     "Anticipation",
+     "Variabel expressivitet",
+     "Konsanguinitet"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 85,
+    "text": "Hur uppkommer vanligen mosaicism?",
+    "options": [
+     "Genetisk förändring som sker i könscell innan befruktningen",
+     "Somatiska celler går i apoptos",
+     "Genetisk förändring som sker i en cell i embryot efter befruktningen",
+     "Ett ägg befruktas av två spermier"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 86,
+    "text": "Om det är så att vissa bärare av en patogen genetisk variant aldrig får några symtom, vad kallas det?",
+    "options": [
+     "Anticipation",
+     "Nedsatt penetrans",
+     "Variabel expressivitet",
+     "Konsanguinitet"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 87,
+    "text": "En nyfödd fångas upp i hörseltest och diagnostiseras senare med sensorineural hörselnedsättning. Det finns hörselnedsättning hos flera personer i släkten, bl.a. hos mamman och hennes bror och brorsbarn. Vilket nedärvningsmönster handlar det mest sannolikt om?",
+    "options": [
+     "Mitokondriell",
+     "X-bunden",
+     "Autosomalt recessiv",
+     "Autosomalt dominant"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 88,
+    "text": "Vad är en variant av oklar klinisk signifikans (förkortat VUS)?",
+    "options": [
+     "Ett anlag i en gen som orsakar ett ultrasällsynt tillstånd",
+     "Ett anlag där det saknas underlag för att klassificera det som benignt/icke-sjukdomsorsakande eller patogent/sjukdomsorsakande",
+     "Ett anlag som har uppstått först hos den patienten som nu genomgått den genetiska analysen (anlaget är inte nedärvt från en förälder)",
+     "En genetisk avvikelse där det är svårt att förutse den kliniska bilden hos en enskild individ"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 89,
+    "text": "När kan du vända dig till Centrum för sällsynta diagnoser?",
+    "options": [
+     "När du behöver hitta rätt i vården och har frågor om sällsynta sjukdomar",
+     "När du vill ha hjälp att tolka ett genetiskt utredningsresultat",
+     "När du vill beställa ett genetiskt prov för att utreda en sällsynt sjukdom",
+     "När du vill remittera en patient med en sällsynt sjukdom för en dyr och ovanlig behandling"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 90,
+    "text": "Följande symtom är vanliga vid psykisk ohälsa hos tonåringar:",
+    "options": [
+     "Separationsångest, regression, mutism",
+     "Separationsångest, regression, ont i magen",
+     "Irritabilitet, ont i huvudet, ont i magen",
+     "Matvägran, enures, undandragande beteende"
+    ],
+    "correct": 3,
+    "section": "Barn- och ungdomspsykiatri"
+   },
+   {
+    "num": 91,
+    "text": "Följande rekvisit måste vara uppfyllda vid LPT-vård av minderåriga:",
+    "options": [
+     "Allvarlig psykisk störning. Oundgängligt behov av psykiatrisk dygnetruntvård, Motsätter sig vård alternativt att vård inte kan ges med förälderns samtycke.",
+     "Oundgängligt behov av psykiatrisk heldygnsvård, Vårdnadshavare eller patienten motsätter sig vård",
+     "Allvarlig psykisk störning, Oundgängligt behov av psykiatrisk dygnetruntvård, Motsätter sig vård alternativt att vården inte kan ges med patientens samtycke.",
+     "Allvarlig psykisk störning. Fara för andra. Motsätter sig vård alternativt att vården inte kan ges med patientens samtycke."
+    ],
+    "correct": 3
+   },
+   {
+    "num": 92,
+    "text": "Följande är korrekt om suicid bland barn och unga:",
+    "options": [
+     "Cirka 20 barn/år dör i suicid, då jämnt fördelade mellan könen, utgör vart 4:e dödsfall hos 10-19 åringar. Intox är den vanligaste dödsorsaken.",
+     "Osäkert suicid är vanligast vid suicid under 10 år.",
+     "Suicidtalen är i nedåtgående trend.",
+     "Cirka 20 barn/år dör i suicid, då jämnt fördelade mellan könen, utgör vart 4:e dödsfall hos 10-19 åringar. Hängning är den vanligaste dödsorsaken."
+    ],
+    "correct": 4
+   },
+   {
+    "num": 93,
+    "text": "Vid bedömning av psykiatrisk problematik är följande faktorer extra viktiga att få med:",
+    "options": [
+     "Suicidrisk och självskadebeteende",
+     "Funktion, suicidrisk och självskadebetende, vidmakthållande faktorer, missbruk.",
+     "Depressivitet, social situation, missbruk.",
+     "Hereditet"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 94,
+    "text": "Vid depression hos barn stämmer följande vad det gäller behandling:",
+    "options": [
+     "Lindrig depression hos barn behandlas i första hand med fluoxetin.",
+     "Sertralin är förstahandsbehandling vid depression hos tonåringar.",
+     "Läkare i primärvård sätter lämpligen in deprimerade ungdomar på SSRI-preparat.",
+     "Alla patienter ska erhålla en psykosocial basbehandling."
+    ],
+    "correct": 4
+   },
+   {
+    "num": 95,
+    "text": "Följande påstående stämmer för anorexia nervosa:",
+    "options": [
+     "Signifikant låg kroppsvikt är inte ett krav för diagnos.",
+     "Vanligare hos kvinnor än hos män, men män söker vård dubbelt så ofta.",
+     "Insjuknar generellt något senare än bulimipatienter.",
+     "Samsjuklighet är svårbedömt så länge patienten är i svält."
+    ],
+    "correct": 4
+   },
+   {
+    "num": 96,
+    "text": "Följande stämmer för bipolär sjukdom:",
+    "options": [
+     "50% debuterar innan 18 år. Debut prepubertalt är ovanligt.",
+     "Samtidig ADHD minskar trolighet för bipolärsjukdom.",
+     "Första skovet är oftast mani.",
+     "Det är vanligt med bipolär sjukdom i tidiga tonåren."
+    ],
+    "correct": 1
+   },
+   {
+    "num": 97,
+    "text": "Autism innebär svårigheter inom tre områden. Vilka är de tre?",
+    "options": [
+     "Social interaktion, begränsade och repetitiva beteenden samt sensorisk känslighet",
+     "Social interaktion, rigida mönster och inlärningssvårigheter",
+     "Repetitivt beteende, rigida mönster, särintressen.",
+     "Språkförståelse, samlarbeteende, inlärningssvårigheter"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 98,
+    "text": "Vilket är första steget vid behandling av ADHD:",
+    "options": [
+     "Centralstimulantia, Intuniv, Atomoxetin",
+     "Fysisk aktivitet på recept (FaR)",
+     "Behandla bakomliggande ångest",
+     "Psykoedukation och anpassningar"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 99,
+    "text": "Vilket av följande stämmer om ARFID?",
+    "options": [
+     "Förekommer bara som del i ett autismspektrumtillstånd.",
+     "Alltid förenat med kräkfobi eller selektiv mutism.",
+     "Bristande födointag utan önskan om viktminskning.",
+     "Svälttillstånd med vanföreställningar kring mat och kropp."
+    ],
+    "correct": 3
+   }
+  ]
+ },
+ {
+  "id": "dugga-ht24",
+  "name": "Gyn/obs-dugga HT24",
+  "questions": [
+   {
+    "num": 1,
+    "text": "Vilket av följande stämmer INTE?",
+    "options": [
+     "A. uterina är en gren från a.iliaca interna",
+     "V. ovarica går till v. iliaca interna",
+     "Vid en pudendusblockad bedövas nerverna från ryggmärgssegment S2-S4",
+     "I lig. infundibulum pelvicum går ovaricakärlen, nervplexa och lymfkärl"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 2,
+    "text": "En 24-årig kvinna söker till dig på vårdcentralen p.g.a oregelbundna menstruationer. Hon har tidigare fått höra från en gynekolog att hon har PCOS. Vilket av följande ingår INTE i kriterierna för denna diagnos?",
+    "options": [
+     "Hyperandrogenism",
+     "Högt BMI",
+     "Ovulationsrubbning",
+     "Polycystiska ovarier/förhöjt AMH"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 3,
+    "text": "Du träffar en 35-årig kvinna på kirurgakuten med buksmärtor sedan några timmar. Du tar en gynanamnes och det framkommer att hon senaste dagarna noterat lite brunt gammalt blod i flytningen. Hon ter sig ångestfylld och takykard med puls på 115, blodtryck 90/55. Vilket av nedanstående har högst prioritet?",
+    "options": [
+     "Jag vill testa U-HCG och om positivt ringa gynjour för att utesluta extrauterin graviditet",
+     "Jag vill testa U-HCG och om positivt ringa gynjour för att utesluta uteblivet missfall",
+     "Jag vill göra en CT för att utesluta cystruptur eller tuboovarialabscess",
+     "Jag vill göra en gynundersökning och ta klamydia-PCR"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 4,
+    "text": "Vad är en riskfaktor för corpuscancer?",
+    "options": [
+     "Sen menarche",
+     "Tidig menopaus",
+     "Multiparitet",
+     "MHT utan gestagen"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 5,
+    "text": "Under vilka graviditetsveckor kan man göra kirurgisk abort?",
+    "options": [
+     "5-7 veckor",
+     "7-12 veckor",
+     "12-15 veckor",
+     ">15 veckor"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 6,
+    "text": "Vad är rätt gällande hormonspiral som antikonception?",
+    "options": [
+     "Rekommenderas ej till 0-para",
+     "Den aktiva substansen utgörs av gestagen",
+     "Ger generellt ökad blödningsmängd",
+     "Ökad risk för infektion hela användningsperioden"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 7,
+    "text": "Patienten har fyllt i en miktionslista. Hon har upp till 10 miktioner/dygn, nattliga miktioner och ofta små volymer på <200 ml. Inget läckage. Vad är hon drabbad av?",
+    "options": [
+     "Trängningsinkontinens",
+     "Ansträngningsinkontinens",
+     "Blandinkontinens",
+     "Överaktiv blåsa"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 8,
+    "text": "Vilka kontraindikationer finns mot systemisk MHT (menopausal hormonbehandling?)",
+    "options": [
+     "BMI > 30",
+     "Förstagradssläkting med lungemboli",
+     "Tidigare/aktuell bröstcancer",
+     "Det finns inga kontraindikationer"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 9,
+    "text": "Vilken gynekologisk cancer har 30%-ig 5-årsöverlevnad, ger oftast symtom sent i förloppet och kan vara kopplad till BRCA-mutation?",
+    "options": [
+     "Ovarialcancer",
+     "Corpuscancer",
+     "Vulvacancer",
+     "Cervixcancer"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 10,
+    "text": "Vad stämmer INTE om myom?",
+    "options": [
+     "Myom är en godartad långsamväxande tumör",
+     "Myom övergår ofta i leiomyosarkom",
+     "Myom är ofta asymtomatiska",
+     "Myom kan ge rikliga blödningar"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 11,
+    "text": "En vän till dig är gravid och frågar vad KUB är. Vad svarar du?",
+    "options": [
+     "Ett ultraljud i graviditetsvecka 11+0 - 13+6 där man även ser på fraktionerat DNA från fostret i mammans blod, har 99% sensitivitet för att upptäcka trisomier",
+     "Ett ultraljud i graviditetsvecka 11+0 - 13+6 där man mäter nackuppklarning, tar två blodprover samt väger in mammans ålder för att få en sannolikhet för trisomier, sensitivitet 85-90% för trisomier",
+     "Ett ultraljud i graviditetsvecka 14+0 - 17+6 där man även ser på fraktionerat DNA från fostret i mammans blod, har 99% sensitivitet för att upptäcka trisomier",
+     "Ett ultraljud i graviditetsvecka 14+0 - 17+6 där man mäter nackuppklarning, tar två blodprover samt väger in mammans ålder för att få en sannolikhet för trisomier, sensitivitet 85-90% för trisomier"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 12,
+    "text": "Vilken blodtrycksgräns gäller för att få diagnosen preeklampsi?",
+    "options": [
+     "130/80",
+     "140/90",
+     "150/100",
+     "160/110"
+    ],
+    "correct": 2
+   },
+   {
+    "num": 13,
+    "text": "TORCH är en akronym för infektiösa agens som kan orsaka kongenitala infektioner hos den nyfödda, vad står det för?",
+    "options": [
+     "Tuberkulos, RS-virus, CMV, herpes",
+     "Toxoplasmos, rubella, CMV, hepatit",
+     "Tuberkulos, RS-virus, CMV, hepatit",
+     "Toxoplasmos, rubella, CMV, herpes"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 14,
+    "text": "En kvinna kommer till förlossningen med sammandragningar i vecka 28+2. Cervixlängd 3 mm, öppen 3 cm, buktande hinnblåsa. Vilken behandling ordinerar du?",
+    "options": [
+     "Värkhämmande + antibiotika",
+     "Antibiotika + steroider",
+     "Magnesiumsulfat + värkhämmande",
+     "Magnesiumsulfat + steroider + värkhämmande"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 15,
+    "text": "Vilken bjudning?",
+    "options": [
+     "Vidöppen bjudning",
+     "Framstupa bjudning",
+     "Nackbjudning",
+     "Ansiktsbjudning"
+    ],
+    "correct": 2,
+    "image": "images/dugga-ht24-15.jpg"
+   },
+   {
+    "num": 16,
+    "text": "Vilket av följande är INTE en vanlig bakomliggande orsak till oligohydramnios?",
+    "options": [
+     "Diabetes hos mamman",
+     "Tillväxthämning",
+     "Kromosomavvikelse",
+     "Vattenavgång"
+    ],
+    "correct": 1
+   },
+   {
+    "num": 17,
+    "text": "Kvinna 38 år, söker 5 dagar postpartum med diffus smärta i buk och bäcken som strålar mot vänster ljumske, haltar. Relativt snabb debut för 24 timmar sedan. Vilken diagnos måste du ha i åtanke?",
+    "options": [
+     "Symfyseolys",
+     "Obstetrisk pares",
+     "Bäckenvenstrombos",
+     "Divertikulit"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 18,
+    "text": "Vad gäller för patient som får primärinfektion av genital herpes i v. 37+2?",
+    "options": [
+     "Ge Aciclovir, induktion",
+     "Ge Aciclovir, invänta spontan förlossningsstart och planera för vaginal förlossning oavsett kvarvarande blåsor",
+     "Ge Aciclovir, patienten kommer in vid värkar, då alltid sectio oavsett kvarvarande blåsor i underlivet eller inte",
+     "Ge Aciclovir, planera för vaginal förlossning om inga kvarvarande blåsor men sectio om kvarvarande blåsor"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 19,
+    "text": "Vad ingår INTE i CTG-bedömning?",
+    "options": [
+     "Basal",
+     "Accelerationer",
+     "Variabilitet",
+     "Skalpprov"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 20,
+    "text": "Vilket av följande är INTE en kontraindikation för förlossning med sugklocka?",
+    "options": [
+     "Ansiktsbjudning",
+     "Ej fullvidgad cervix",
+     "Vidöppen bjudning",
+     "Sätesbjudning"
+    ],
+    "correct": 3
+   }
+  ]
+ },
+ {
+  "id": "dugga-vt22",
+  "name": "Gyn/obs-dugga VT22",
+  "questions": [
+   {
+    "num": 1,
+    "text": "Vad ingår INTE i CTG?",
+    "options": [
+     "Basalfrekvens.",
+     "Skalpprovtagning.",
+     "Variabilitet.",
+     "Förekomst av decelerationer."
+    ],
+    "correct": 2,
+    "section": "Obstetrik"
+   },
+   {
+    "num": 2,
+    "text": "Vilket påstående gällande NIPT är sant?",
+    "options": [
+     "NIPT kan ersätta rutinultraljud (RUL) för organscreening.",
+     "NIPT kan göras från vecka 1.",
+     "NIPT ger en sannolikhetsbedömning för trisomi 13, 18, 21 men för diagnos krävs moderkaks/fostervattensprov.",
+     "NIPT tas på alla gravida kvinnor."
+    ],
+    "correct": 3
+   },
+   {
+    "num": 3,
+    "text": "Vilka risker ses vid förlossning hos kvinnor som är könsstympade?",
+    "options": [
+     "Förlängd förlossning.",
+     "Ökad risk för postpartumblödning.",
+     "Ökad risk för stora förlossningsskador.",
+     "Alla ovanstående."
+    ],
+    "correct": 4
+   },
+   {
+    "num": 4,
+    "text": "Tidigare frisk 24-åring 0P, Normal graviditet, v 32+6. Inkommer till akutmottagningen trött och medtagen efter att ha haft grand mal liknande krampanfall i hemmet. Huvudvärk. Vilken orsak bakom hennes tillstånd är troligast och måste uteslutas i första hand i detta läge?",
+    "options": [
+     "Eklampsi.",
+     "Hypoglykemi.",
+     "Hjärtinfarkt.",
+     "EP."
+    ],
+    "correct": 1
+   },
+   {
+    "num": 5,
+    "text": "PPROM vecka 31+0 med värkar och cervixlängd 15 mm. Inga infektionstecken. Behandling?",
+    "options": [
+     "Ge enbart värkhämmande.",
+     "Antibiotika enbart.",
+     "Magnesiumsulfat + värkhämmande.",
+     "Magnesiumsulfat + värkhämmande + steroider."
+    ],
+    "correct": 4
+   },
+   {
+    "num": 6,
+    "text": "Vilken lokal är vanligast för trombos i graviditeten?",
+    "options": [
+     "Bäckenvenerna.",
+     "Sinustrombos.",
+     "V Subklavia.",
+     "Retina."
+    ],
+    "correct": 1
+   },
+   {
+    "num": 7,
+    "text": "Förlossningssätt om tvilling 1 ligger huvudläge och tvilling 2 i säte?",
+    "options": [
+     "Alltid akut kejsarsnitt när förlossningen startat.",
+     "Alltid planerat kejsarsnitt vid fullgången tid.",
+     "Vaginal förlossning planeras och förlösa tvilling 1 och tvilling 2 vaginalt om allt är normalt.",
+     "Vaginal förlossning på tvilling 1 med därefter rutinmässigt kejsarsnitt på tvilling 2."
+    ],
+    "correct": 3
+   },
+   {
+    "num": 8,
+    "text": "Vid postpartumblödning brukar man tala om 4 T. Vilken är den vanligaste orsaken till postpartumblödning?",
+    "options": [
+     "Trombin (Koagulationsrubbning).",
+     "Trauma (Förlossningsskador, bristningar).",
+     "Tissue (Placentaretention).",
+     "Tonus (Uterusatoni)."
+    ],
+    "correct": 4
+   },
+   {
+    "num": 9,
+    "text": "Kvinna som inkommer v. 41+0 för induktion. Cervix 3 cm, sakralt riktad, öppen 1 cm, huvudet står vid spinae, mediumkonsistens. Induktionsmetod?",
+    "options": [
+     "Magnesiumsulfat.",
+     "Bricanyl.",
+     "Ingen induktion. Alltid invänta spontan värkstart.",
+     "Ballongdilatation."
+    ],
+    "correct": 4
+   },
+   {
+    "num": 10,
+    "text": "Vid vilket av följande skall man undvika sugklocka?",
+    "options": [
+     "Brustna hinnor.",
+     "Fullvidgad cervix.",
+     "Vertex nedom spinae.",
+     "Ansiktsbjudning."
+    ],
+    "correct": 4
+   },
+   {
+    "num": 11,
+    "text": "Varför vill man vanligtvis operera bort en större cysta hos en kvinna i fertil ålder?",
+    "options": [
+     "Risk för infertilitet.",
+     "Risk för malignitet.",
+     "Risk för ovarialtorsion.",
+     "Trycksymtom."
+    ],
+    "correct": 3,
+    "section": "Gynekologi"
+   },
+   {
+    "num": 12,
+    "text": "Vilka läkemedel används vid mediciniskt abort?",
+    "options": [
+     "Progesteron och östrogen.",
+     "Enbart östrogen.",
+     "Enbart Mifepriston.",
+     "Enbart Misoprostol.",
+     "Mifepriston och Misoprostol."
+    ],
+    "correct": 5
+   },
+   {
+    "num": 13,
+    "text": "50-årig kvinna med lågt sittande buksmärta, feber, CRP> 200. Ej gravid. pusig fluor. Spiral sedan 10 år. trolig diagnos?",
+    "options": [
+     "Endometrios.",
+     "Ovarialcancer.",
+     "Tuboovarialabscess.",
+     "Endometriecancer."
+    ],
+    "correct": 3
+   },
+   {
+    "num": 14,
+    "text": "Vad innebär begreppet dysmenorre?",
+    "options": [
+     "Oregelbundna blödningar.",
+     "Frånvaro av blödningar.",
+     "Smärtsamma blödningar."
+    ],
+    "correct": 3
+   },
+   {
+    "num": 15,
+    "text": "Blödning samt högersidig buksmärta på gynakuten. Viktigaste provet för att komma vidare i diagnostiken?",
+    "options": [
+     "Kreatinin",
+     "CRP",
+     "Hb",
+     "U-hCG för att identifiera graviditet."
+    ],
+    "correct": 4
+   },
+   {
+    "num": 16,
+    "text": "Vad utgör en kontraindikation för kombinerad antikonceptionell metod?",
+    "options": [
+     "Förstagradssläkting med DVT.",
+     "Hereditet för ovarial cancer.",
+     "Hereditet för bröstcancer.",
+     "Inget av ovanstående."
+    ],
+    "correct": 1
+   },
+   {
+    "num": 17,
+    "text": "Vilken symtombild är vanligast vid myom?",
+    "options": [
+     "Tryckssymtom.",
+     "Blödningar.",
+     "Inga symtom.",
+     "Amenorré"
+    ],
+    "correct": 3
+   },
+   {
+    "num": 18,
+    "text": "Vilken del av menscykeln triggar ägglossningen?",
+    "options": [
+     "Östrogen-toppen.",
+     "FSH-toppen.",
+     "Progesteron-toppen.",
+     "LH-toppen"
+    ],
+    "correct": 4
+   },
+   {
+    "num": 19,
+    "text": "Vad stämmer INTE gällande Endometriecancer?",
+    "options": [
+     "Endometriecancer drabbar främst äldre kvinnor.",
+     "Endometriecancer har oftast god prognos.",
+     "Ökar i länder med höglevnadsstandard.",
+     "Multiparitet är en riskfaktor.",
+     "Endometriecancer är vanligast gynekologiska cancersjukdom i Sverige."
+    ],
+    "correct": 4
+   },
+   {
+    "num": 20,
+    "text": "Hanna har mens ca 3 ggr per år. Bygger lätt muskler, har manlig ansiktsbehåring samt besvär med acne. Vad har hon sannolikt?",
+    "options": [
+     "Endometrios.",
+     "PCOS.",
+     "Ovarialcancer.",
+     "Endometriecancer."
+    ],
+    "correct": 2
+   }
+  ]
+ }
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let exam = exams[0], answers = {};
+
+// Svaren sparas i webbläsaren så att man kan fortsätta senare
+const key = () => 't9-' + exam.id;
+function load() { try { return JSON.parse(localStorage.getItem(key())) || {}; } catch (e) { return {}; } }
+function save() { try { localStorage.setItem(key(), JSON.stringify(answers)); } catch (e) {} }
+
+function open_(id) {
+  exam = exams.find(e => e.id === id) || exams[0];
+  answers = load();
+  $('tabs').innerHTML = exams.map(e =>
+    `<button data-id="${e.id}" aria-pressed="${e === exam}">${esc(e.name)} (${e.questions.length})</button>`).join('');
+  render();
+}
+
+function render() {
+  $('results').style.display = 'none';
+  $('finish-btn').style.display = 'block';
+  $('questions-container').innerHTML = exam.questions.map(q => `
+    ${q.section ? `<div class="section-label">${esc(q.section)}</div>` : ''}
+    <div class="question-card" id="card-${q.num}">
+      <div class="q-header">
+        <div class="q-num">${q.num}</div>
+        <div class="q-body">
+          <div class="q-text">${esc(q.text)}</div>
+          ${q.image ? `<img src="${q.image}" alt="Bild till fråga ${q.num}" class="q-image" loading="lazy">` : ''}
+          ${q.source ? `<div class="q-source">Bildkälla: ${esc(q.source)}</div>` : ''}
+        </div>
+      </div>
+      <div class="options">${q.options.map((o, i) =>
+        `<button class="opt-btn" data-q="${q.num}" data-o="${i + 1}">${esc(o)}</button>`).join('')}</div>
+      ${q.note ? `<div class="q-note">${esc(q.note)}</div>` : ''}
+    </div>`).join('');
+  exam.questions.forEach(q => { if (answers[q.num]) mark(q); });
+  update();
+}
+
+function mark(q) {
+  const card = $('card-' + q.num), chosen = answers[q.num];
+  card.querySelectorAll('.opt-btn').forEach((b, i) => {
+    b.classList.add('locked');
+    if (i + 1 === q.correct) b.classList.add('correct');
+    else if (i + 1 === chosen) b.classList.add('wrong');
+  });
+  card.classList.add(chosen === q.correct ? 'answered-correct' : 'answered-wrong');
+}
+
+const answered = () => exam.questions.filter(q => answers[q.num]);
+const right = () => exam.questions.filter(q => answers[q.num] === q.correct).length;
+
+function update() {
+  const n = answered().length, total = exam.questions.length;
+  $('score-display').textContent = `${right()} / ${total}`;
+  $('answered-display').textContent = `${n} besvarade`;
+  $('progress-bar').style.width = (n / total * 100) + '%';
+}
+
+function showResults() {
+  const total = exam.questions.length, r = right(), pct = Math.round(r / total * 100);
+  const wrong = answered().filter(q => answers[q.num] !== q.correct), left = total - answered().length;
+  $('final-score').textContent = `${r}/${total}`;
+  $('percent-text').textContent = `${pct}% rätt`;
+  $('grade-text').textContent = left ? `${left} obesvarade frågor` : '';
+  $('retry-btn').style.display = wrong.length ? '' : 'none';
+  $('wrong-list').innerHTML = wrong.length
+    ? `<h3>Fel svar (${wrong.length} st):</h3>` + wrong.map(q => `<div class="wrong-item">
+        <strong>Fråga ${q.num}:</strong> ${esc(q.text)}<br>Du svarade: <em>${esc(q.options[answers[q.num] - 1])}</em><br>
+        <span class="right-ans">✓ Rätt svar: ${esc(q.options[q.correct - 1])}</span></div>`).join('')
+    : '';
+  $('results').style.display = 'block';
+  $('finish-btn').style.display = 'none';
+  $('results').scrollIntoView({ behavior: 'smooth' });
+}
+
+$('questions-container').onclick = e => {
+  const b = e.target.closest('.opt-btn');
+  if (!b || answers[b.dataset.q]) return;
+  answers[b.dataset.q] = +b.dataset.o;
+  mark(exam.questions.find(q => q.num === +b.dataset.q));
+  save(); update();
+};
+$('tabs').onclick = e => {
+  const b = e.target.closest('button');
+  if (b) { open_(b.dataset.id); history.replaceState(null, '', '#' + exam.id); scrollTo(0, 0); }
+};
+$('finish-btn').onclick = showResults;
+$('retry-btn').onclick = () => {
+  const first = exam.questions.find(q => answers[q.num] && answers[q.num] !== q.correct);
+  exam.questions.forEach(q => { if (answers[q.num] !== q.correct) delete answers[q.num]; });
+  save(); render(); $('card-' + first.num).scrollIntoView({ block: 'center' });
+};
+$('reset-btn').onclick = () => {
+  if (confirm('Radera alla svar på den här tentan?')) { answers = {}; save(); render(); scrollTo(0, 0); }
+};
+open_(location.hash.slice(1));
+</script>
+</body>
+</html>
